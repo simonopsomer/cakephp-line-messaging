@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Command;
+namespace LineMessaging\Command;
 
 use Cake\Command\Command;
 use Cake\Console\Arguments;
 use Cake\Console\ConsoleIo;
 use Cake\Console\ConsoleOptionParser;
-use LineFlex\Queue\MessageQueue;
+use LineMessaging\Queue\MessageQueue;
 
 /**
  * Deliver queued messages without the Queue plugin. Run it from cron every ten minutes, e.g.:

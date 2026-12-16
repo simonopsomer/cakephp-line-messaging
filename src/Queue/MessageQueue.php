@@ -1,17 +1,17 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Queue;
+namespace LineMessaging\Queue;
 
 use Cake\Core\Configure;
 use Cake\Core\Plugin;
 use Cake\I18n\DateTime;
 use Cake\Log\Log;
 use Cake\ORM\Locator\LocatorAwareTrait;
-use LineFlex\Client\LineApiClient;
-use LineFlex\Client\LineClientInterface;
-use LineFlex\Message\FlexPayload;
-use LineFlex\Utility\Uuid;
+use LineMessaging\Client\LineApiClient;
+use LineMessaging\Client\LineClientInterface;
+use LineMessaging\Message\FlexPayload;
+use LineMessaging\Utility\Uuid;
 
 /**
  * Stores Flex messages and delivers them later, merged into carousels, to save LINE push quota.
@@ -28,7 +28,7 @@ class MessageQueue
     /**
      * Name of the background job (dereuromark/cakephp-queue) that calls flush().
      */
-    public const TASK = 'LineFlex.SendQueuedLineMessages';
+    public const TASK = 'LineMessaging.SendQueuedLineMessages';
 
     public function __construct(protected ?LineClientInterface $client = null)
     {
@@ -107,12 +107,12 @@ class MessageQueue
     /**
      * Delete delivered rows older than the retention period.
      *
-     * @param int|null $days Defaults to `LineFlex.queue.keepSentDays` (30).
+     * @param int|null $days Defaults to `LineMessaging.queue.keepSentDays` (30).
      * @return int Number of deleted rows.
      */
     public function purge(?int $days = null): int
     {
-        $days ??= (int)Configure::read('LineFlex.queue.keepSentDays', 30);
+        $days ??= (int)Configure::read('LineMessaging.queue.keepSentDays', 30);
 
         return $this->table()->deleteAll([
             'sent' => true,
@@ -134,17 +134,17 @@ class MessageQueue
         $jobs = $this->fetchTable('Queue.QueuedJobs');
         $waiting = $jobs->find()->where(['job_task' => self::TASK, 'fetched IS' => null])->count();
         if ($waiting === 0) {
-            $jobs->createJob(self::TASK, null, ['notBefore' => (string)Configure::read('LineFlex.queue.delay', '+10 minutes')]);
+            $jobs->createJob(self::TASK, null, ['notBefore' => (string)Configure::read('LineMessaging.queue.delay', '+10 minutes')]);
         }
     }
 
     /**
-     * @param array<int, \LineFlex\Model\Entity\QueuedLineMessage> $rows Oldest first.
+     * @param array<int, \LineMessaging\Model\Entity\QueuedLineMessage> $rows Oldest first.
      */
     protected function flushRecipient(string $to, array $rows): int
     {
         $table = $this->table();
-        $max = max(1, min((int)Configure::read('LineFlex.queue.chunkSize', FlexPayload::MAX_BUBBLES), FlexPayload::MAX_BUBBLES));
+        $max = max(1, min((int)Configure::read('LineMessaging.queue.chunkSize', FlexPayload::MAX_BUBBLES), FlexPayload::MAX_BUBBLES));
         $delivered = 0;
 
         foreach ($this->pack($rows, $max) as $batch) {
@@ -179,8 +179,8 @@ class MessageQueue
      * Group rows into batches of at most `$max` bubbles without splitting a row (except rows that are
      * already larger than `$max`, which can exist in data written by older versions).
      *
-     * @param array<int, \LineFlex\Model\Entity\QueuedLineMessage> $rows
-     * @return array<int, array{rows: array<int, \LineFlex\Model\Entity\QueuedLineMessage>, bubbles: array<int, array<string, mixed>>, alts: array<int, string>, seed: string}>
+     * @param array<int, \LineMessaging\Model\Entity\QueuedLineMessage> $rows
+     * @return array<int, array{rows: array<int, \LineMessaging\Model\Entity\QueuedLineMessage>, bubbles: array<int, array<string, mixed>>, alts: array<int, string>, seed: string}>
      */
     protected function pack(array $rows, int $max): array
     {
@@ -240,10 +240,10 @@ class MessageQueue
         return $batches;
     }
 
-    protected function table(): \LineFlex\Model\Table\QueuedLineMessagesTable
+    protected function table(): \LineMessaging\Model\Table\QueuedLineMessagesTable
     {
-        /** @var \LineFlex\Model\Table\QueuedLineMessagesTable */
-        return $this->fetchTable('LineFlex.QueuedLineMessages');
+        /** @var \LineMessaging\Model\Table\QueuedLineMessagesTable */
+        return $this->fetchTable('LineMessaging.QueuedLineMessages');
     }
 
     protected function client(): LineClientInterface
@@ -253,6 +253,6 @@ class MessageQueue
 
     protected function fallbackAltText(): string
     {
-        return (string)Configure::read('LineFlex.defaultAltText', 'Notification');
+        return (string)Configure::read('LineMessaging.defaultAltText', 'Notification');
     }
 }

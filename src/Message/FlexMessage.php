@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Message;
+namespace LineMessaging\Message;
 
 use Cake\Core\Configure;
 use Cake\I18n\I18n;
@@ -9,10 +9,10 @@ use Cake\Log\Log;
 use Cake\View\Exception\MissingTemplateException;
 use Cake\View\View;
 use Cake\View\ViewBuilder;
-use LineFlex\Builder\FlexBuilder;
-use LineFlex\Client\LineApiClient;
-use LineFlex\Client\LineClientInterface;
-use LineFlex\Queue\MessageQueue;
+use LineMessaging\Builder\FlexBuilder;
+use LineMessaging\Client\LineApiClient;
+use LineMessaging\Client\LineClientInterface;
+use LineMessaging\Queue\MessageQueue;
 
 /**
  * A Flex Message for one recipient, sent immediately or queued for batch delivery.
@@ -41,7 +41,7 @@ class FlexMessage
 
     /**
      * @param string $to LINE user, group or room id.
-     * @param \LineFlex\Client\LineClientInterface|null $client Defaults to a client built from configuration.
+     * @param \LineMessaging\Client\LineClientInterface|null $client Defaults to a client built from configuration.
      */
     public function __construct(protected string $to, protected ?LineClientInterface $client = null)
     {
@@ -90,7 +90,7 @@ class FlexMessage
     /**
      * Use ready-made Flex contents instead of a template.
      *
-     * @param array<string, mixed>|\LineFlex\Builder\FlexBuilder $contents
+     * @param array<string, mixed>|\LineMessaging\Builder\FlexBuilder $contents
      */
     public function setContents(array|FlexBuilder $contents): static
     {
@@ -178,7 +178,7 @@ class FlexMessage
 
     protected function resolveAltText(): string
     {
-        return FlexPayload::altText($this->altText, (string)Configure::read('LineFlex.defaultAltText', 'Notification'));
+        return FlexPayload::altText($this->altText, (string)Configure::read('LineMessaging.defaultAltText', 'Notification'));
     }
 
     protected function client(): LineClientInterface
@@ -196,7 +196,7 @@ class FlexMessage
             }
 
             // Not in the app: fall back to the plugin's built-in template of that name.
-            return $this->view()->render('LineFlex.' . $this->template);
+            return $this->view()->render('LineMessaging.' . $this->template);
         }
     }
 
@@ -205,7 +205,7 @@ class FlexMessage
         return (new ViewBuilder())
             ->setClassName(View::class)
             ->setTemplatePath('linemessage')
-            ->setHelpers(['LineFlex.Line'])
+            ->setHelpers(['LineMessaging.Line'])
             ->setVars($this->data)
             ->disableAutoLayout()
             ->build();

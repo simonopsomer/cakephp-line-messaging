@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Default configuration. Override any key in your app's config/app_local.php (or app.php) under 'LineFlex'.
  */
 return [
-    'LineFlex' => [
+    'LineMessaging' => [
         // Messaging API channel access token (long-lived).
         'channelAccessToken' => env('LINE_CHANNEL_ACCESS_TOKEN'),
 

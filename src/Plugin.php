@@ -1,18 +1,18 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex;
+namespace LineMessaging;
 
 use Cake\Core\BasePlugin;
 use Cake\Core\Configure;
 use Cake\Core\ContainerInterface;
 use Cake\Core\PluginApplicationInterface;
 use Cake\Utility\Hash;
-use LineFlex\Client\LineApiClient;
-use LineFlex\Client\LineClientInterface;
+use LineMessaging\Client\LineApiClient;
+use LineMessaging\Client\LineClientInterface;
 
 /**
- * LineFlex plugin: load it in `Application::bootstrap()` with `$this->addPlugin('LineFlex');`
+ * LineMessaging plugin: load it in `Application::bootstrap()` with `$this->addPlugin('LineMessaging');`
  */
 class Plugin extends BasePlugin
 {
@@ -28,7 +28,7 @@ class Plugin extends BasePlugin
         parent::bootstrap($app);
 
         $defaults = require $this->getConfigPath() . 'line_flex.php';
-        Configure::write('LineFlex', Hash::merge($defaults['LineFlex'], (array)Configure::read('LineFlex')));
+        Configure::write('LineMessaging', Hash::merge($defaults['LineMessaging'], (array)Configure::read('LineMessaging')));
     }
 
     /**

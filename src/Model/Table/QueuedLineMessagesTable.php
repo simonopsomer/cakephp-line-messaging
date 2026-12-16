@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Model\Table;
+namespace LineMessaging\Model\Table;
 
 use Cake\ORM\Table;
 use Cake\Validation\Validator;
@@ -9,8 +9,8 @@ use Cake\Validation\Validator;
 /**
  * Holds Flex messages waiting to be delivered in batches.
  *
- * @method \LineFlex\Model\Entity\QueuedLineMessage newEmptyEntity()
- * @method \LineFlex\Model\Entity\QueuedLineMessage newEntity(array $data, array $options = [])
+ * @method \LineMessaging\Model\Entity\QueuedLineMessage newEmptyEntity()
+ * @method \LineMessaging\Model\Entity\QueuedLineMessage newEntity(array $data, array $options = [])
  */
 class QueuedLineMessagesTable extends Table
 {
@@ -23,7 +23,7 @@ class QueuedLineMessagesTable extends Table
 
         $this->setTable('queued_line_messages');
         $this->setPrimaryKey('id');
-        $this->setEntityClass(\LineFlex\Model\Entity\QueuedLineMessage::class);
+        $this->setEntityClass(\LineMessaging\Model\Entity\QueuedLineMessage::class);
     }
 
     public function validationDefault(Validator $validator): Validator

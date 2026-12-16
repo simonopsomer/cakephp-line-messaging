@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Utility;
+namespace LineMessaging\Utility;
 
 use Cake\Core\Configure;
 use Cake\Routing\Router;

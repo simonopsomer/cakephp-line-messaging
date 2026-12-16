@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Client;
+namespace LineMessaging\Client;
 
 use Cake\Core\Configure;
 use Cake\Http\Client;
@@ -47,23 +47,23 @@ class LineApiClient implements LineClientInterface
         protected ?string $loginChannelId = null,
         ?Client $http = null,
     ) {
-        $this->http = $http ?? new Client(['timeout' => (int)Configure::read('LineFlex.timeout', 30)]);
+        $this->http = $http ?? new Client(['timeout' => (int)Configure::read('LineMessaging.timeout', 30)]);
     }
 
     /**
-     * Build a client from configuration. Reads `LineFlex.channelAccessToken` and falls back to the legacy
+     * Build a client from configuration. Reads `LineMessaging.channelAccessToken` and falls back to the legacy
      * `Line.channelAccessToken` key so apps can migrate without touching their config.
      *
      * @throws \RuntimeException When no access token is configured.
      */
     public static function fromConfig(?Client $http = null): static
     {
-        $token = Configure::read('LineFlex.channelAccessToken') ?: Configure::read('Line.channelAccessToken');
+        $token = Configure::read('LineMessaging.channelAccessToken') ?: Configure::read('Line.channelAccessToken');
         if (!is_string($token) || $token === '') {
-            throw new RuntimeException('LineFlex.channelAccessToken is not configured.');
+            throw new RuntimeException('LineMessaging.channelAccessToken is not configured.');
         }
 
-        $loginChannelId = Configure::read('LineFlex.loginChannelId') ?: Configure::read('Line.loginChannelId');
+        $loginChannelId = Configure::read('LineMessaging.loginChannelId') ?: Configure::read('Line.loginChannelId');
 
         return new static($token, is_string($loginChannelId) ? $loginChannelId : null, $http);
     }
@@ -299,7 +299,7 @@ class LineApiClient implements LineClientInterface
     public function verifyIdToken(string $idToken): ?array
     {
         if ($this->loginChannelId === null || $this->loginChannelId === '') {
-            $this->lastError = 'LineFlex.loginChannelId is not configured.';
+            $this->lastError = 'LineMessaging.loginChannelId is not configured.';
             Log::error('LineApi verifyIdToken: ' . $this->lastError);
 
             return null;

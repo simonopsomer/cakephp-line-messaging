@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Client;
+namespace LineMessaging\Client;
 
 /**
  * The part of the LINE API that message sending depends on. Implement it to fake LINE in tests.

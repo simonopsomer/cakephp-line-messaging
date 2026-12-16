@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Model\Entity;
+namespace LineMessaging\Model\Entity;
 
 use Cake\ORM\Entity;
 

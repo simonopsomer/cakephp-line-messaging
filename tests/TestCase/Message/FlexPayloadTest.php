@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Test\TestCase\Message;
+namespace LineMessaging\Test\TestCase\Message;
 
-use LineFlex\Message\FlexPayload;
+use LineMessaging\Message\FlexPayload;
 use PHPUnit\Framework\TestCase;
 
 class FlexPayloadTest extends TestCase

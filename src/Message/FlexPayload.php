@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Message;
+namespace LineMessaging\Message;
 
 /**
  * Helpers for the limits LINE puts on Flex payloads. No CakePHP dependency.

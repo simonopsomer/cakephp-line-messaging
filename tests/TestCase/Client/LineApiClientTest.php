@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Test\TestCase\Client;
+namespace LineMessaging\Test\TestCase\Client;
 
 use Cake\Http\Client;
 use Cake\Http\Client\Response;
 use Cake\Http\Exception\HttpException;
-use LineFlex\Client\LineApiClient;
+use LineMessaging\Client\LineApiClient;
 use PHPUnit\Framework\TestCase;
 
 class LineApiClientTest extends TestCase

@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\View\Helper;
+namespace LineMessaging\View\Helper;
 
 use Cake\View\Helper;
-use LineFlex\Builder\FlexBuilder;
-use LineFlex\Utility\Url;
+use LineMessaging\Builder\FlexBuilder;
+use LineMessaging\Utility\Url;
 
 /**
  * Available as `$this->Line` in message templates.

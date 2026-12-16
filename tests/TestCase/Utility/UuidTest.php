@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Test\TestCase\Utility;
+namespace LineMessaging\Test\TestCase\Utility;
 
-use LineFlex\Utility\Uuid;
+use LineMessaging\Utility\Uuid;
 use PHPUnit\Framework\TestCase;
 
 class UuidTest extends TestCase

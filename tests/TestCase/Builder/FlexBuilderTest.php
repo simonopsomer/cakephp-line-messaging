@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Test\TestCase\Builder;
+namespace LineMessaging\Test\TestCase\Builder;
 
 use InvalidArgumentException;
-use LineFlex\Builder\FlexBuilder;
+use LineMessaging\Builder\FlexBuilder;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace LineFlex\Builder;
+namespace LineMessaging\Builder;
 
 use InvalidArgumentException;
 use LogicException;
