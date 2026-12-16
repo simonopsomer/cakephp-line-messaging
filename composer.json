@@ -1,0 +1,41 @@
+{
+    "name": "simonopsomer/cakephp-line-messaging",
+    "description": "Build and send LINE Flex Messages from CakePHP 5: includes builder, templates, batching queue to save on messages and a LINE API client.",
+    "type": "cakephp-plugin",
+    "license": "MIT",
+    "keywords": ["cakephp", "cakephp-plugin", "line", "line messaging api", "flex message", "line bot"],
+    "require": {
+        "php": ">=8.2",
+        "cakephp/cakephp": "^5.0"
+    },
+    "require-dev": {
+        "cakephp/cakephp-codesniffer": "^5.1",
+        "cakephp/migrations": "^4.0",
+        "phpunit/phpunit": "^10.5 || ^11.1"
+    },
+    "suggest": {
+        "dereuromark/cakephp-queue": "Lets queued messages be delivered in batches by a background job (otherwise use the line_flex send_queued command from cron).",
+        "cakephp/migrations": "Needed to create the queued_line_messages table."
+    },
+    "autoload": {
+        "psr-4": {
+            "LineMessaging\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LineMessaging\\Test\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "cs-check": "phpcs --colors -p --standard=vendor/cakephp/cakephp-codesniffer/CakePHP src/ tests/",
+        "cs-fix": "phpcbf --colors --standard=vendor/cakephp/cakephp-codesniffer/CakePHP src/ tests/"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true,
+            "cakephp/plugin-installer": true
+        }
+    }
+}
