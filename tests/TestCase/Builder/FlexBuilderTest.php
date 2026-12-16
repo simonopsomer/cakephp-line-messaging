@@ -214,4 +214,73 @@ class FlexBuilderTest extends TestCase
         $this->assertSame('#ffffff', $notice['contents'][0]['color']);
         $this->assertSame('FYI only', $notice['contents'][0]['text']);
     }
+
+    public function testTableHasHeaderSeparatorAndRowsWithColumnFlex(): void
+    {
+        $builder = new FlexBuilder();
+        $table = $builder->table(
+            [['label' => 'Product', 'flex' => 5], ['label' => 'Stock', 'flex' => 2, 'align' => 'end']],
+            [['Noodles', 12], ['Sauce', 3]],
+        );
+
+        // header row, separator, two data rows
+        $this->assertCount(4, $table['contents']);
+        $this->assertSame('separator', $table['contents'][1]['type']);
+        $header = $table['contents'][0]['contents'];
+        $this->assertSame('Product', $header[0]['text']);
+        $this->assertSame(5, $header[0]['flex']);
+        $this->assertSame('end', $header[1]['align']);
+
+        $row = $table['contents'][2]['contents'];
+        $this->assertSame('12', $row[1]['text']);
+        $this->assertSame('end', $row[1]['align']);
+        $this->assertSame(2, $row[1]['flex']);
+    }
+
+    public function testTableWithoutLabelsHasNoHeader(): void
+    {
+        $table = (new FlexBuilder())->table([['flex' => 1], ['flex' => 1]], [['a', 'b']]);
+        $this->assertCount(1, $table['contents']);
+    }
+
+    public function testTableStripesEveryOtherRowWhenZebraIsOn(): void
+    {
+        $builder = new FlexBuilder();
+        $rows = [['a'], ['b'], ['c'], ['d']];
+
+        $striped = $builder->table([['label' => 'X']], $rows)['contents'];
+        $this->assertArrayNotHasKey('backgroundColor', $striped[2]);
+        $this->assertSame('#F6F6F6', $striped[3]['backgroundColor']);
+        $this->assertArrayNotHasKey('backgroundColor', $striped[4]);
+        $this->assertSame('#F6F6F6', $striped[5]['backgroundColor']);
+
+        $plain = $builder->table([['label' => 'X']], $rows, false)['contents'];
+        $this->assertArrayNotHasKey('backgroundColor', $plain[3]);
+    }
+
+    public function testTableCellOverridesAndEmptyCells(): void
+    {
+        $table = (new FlexBuilder())->table(
+            [['label' => 'Item'], ['label' => 'Stock', 'align' => 'end']],
+            [['Gum', ['text' => '0', 'color' => '#C0392B', 'weight' => 'bold']], ['', null]],
+        );
+
+        $first = $table['contents'][2]['contents'];
+        $this->assertSame('#C0392B', $first[1]['color']);
+        $this->assertSame('bold', $first[1]['weight']);
+
+        $empty = $table['contents'][3]['contents'];
+        $this->assertSame('-', $empty[0]['text']);
+        $this->assertSame('-', $empty[1]['text']);
+    }
+
+    public function testShortRowsAreFilledAndAddTableAppendsToBody(): void
+    {
+        $builder = new FlexBuilder();
+        $builder->addBubble()->addTable([['label' => 'A'], ['label' => 'B']], [['only one']], true, 'sm', 'xl');
+
+        $table = $builder->getBubble()['body']['contents'][0];
+        $this->assertSame('xl', $table['margin']);
+        $this->assertSame('-', $table['contents'][2]['contents'][1]['text']);
+    }
 }

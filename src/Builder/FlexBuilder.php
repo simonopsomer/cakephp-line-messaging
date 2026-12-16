@@ -40,6 +40,8 @@ class FlexBuilder
         'boxSpacing' => 'md',
         'labelColor' => '#555555',
         'valueColor' => '#111111',
+        'tableHeaderColor' => '#999999',
+        'tableStripeColor' => '#F6F6F6',
         'footerPaddingTop' => '0px',
         'footerPaddingBottom' => '12px',
         'footerPaddingAll' => '12px',
@@ -222,6 +224,56 @@ class FlexBuilder
             $this->text($label, $size, $labelColor ?? $this->config['labelColor'], 'regular', 'start'),
             $this->text($value === '' ? '-' : $value, $size, $valueColor ?? $this->config['valueColor'], $valueWeight ?? 'regular', 'end'),
         ], 'horizontal');
+    }
+
+    /**
+     * Create a table: an optional header row (from the column labels) and one row per entry.
+     *
+     * Columns are `['label' => 'Stock', 'flex' => 2, 'align' => 'end']` (all keys optional; `flex` is the
+     * relative width, default 1). A row is a list of cells in column order. A cell is a string/number, or an
+     * array with `text` and optional `color`, `weight`, `size` and `align` for highlighting single cells.
+     * Empty cells show as `-`. The header is left out when no column has a label.
+     *
+     * @param array<int, array{label?: string, flex?: int, align?: string}> $columns
+     * @param array<int, array<int, string|int|float|array<string, mixed>|null>> $rows
+     * @return array<string, mixed>
+     */
+    public function table(array $columns, array $rows, bool $zebra = true, ?string $size = 'sm'): array
+    {
+        $columns = array_values($columns);
+        $contents = [];
+
+        $hasLabels = array_filter(array_column($columns, 'label'), static fn ($label): bool => $label !== null && $label !== '') !== [];
+        if ($hasLabels) {
+            $header = [];
+            foreach ($columns as $column) {
+                $label = (string)($column['label'] ?? '');
+                $header[] = $this->tableCell($column, $label === '' ? ' ' : $label, 'xs', $this->config['tableHeaderColor'], 'bold');
+            }
+            $contents[] = $this->tableRow($header);
+            $contents[] = $this->separator('xs');
+        }
+
+        foreach (array_values($rows) as $i => $row) {
+            $row = array_values($row);
+            $cells = [];
+            foreach ($columns as $c => $column) {
+                $cell = $row[$c] ?? '';
+                $cell = is_array($cell) ? $cell : ['text' => (string)$cell];
+                $text = (string)($cell['text'] ?? '');
+                $cells[] = $this->tableCell(
+                    $column,
+                    $text === '' ? '-' : $text,
+                    $cell['size'] ?? $size,
+                    $cell['color'] ?? $this->config['valueColor'],
+                    $cell['weight'] ?? 'regular',
+                    $cell['align'] ?? null,
+                );
+            }
+            $contents[] = $this->tableRow($cells, $zebra && $i % 2 === 1);
+        }
+
+        return ['type' => 'box', 'layout' => 'vertical', 'contents' => $contents];
     }
 
     /**
@@ -521,6 +573,20 @@ class FlexBuilder
     }
 
     /**
+     * Append a table to the body. See table() for the column and row format.
+     *
+     * @param array<int, array{label?: string, flex?: int, align?: string}> $columns
+     * @param array<int, array<int, string|int|float|array<string, mixed>|null>> $rows
+     */
+    public function addTable(array $columns, array $rows, bool $zebra = true, ?string $size = 'sm', ?string $margin = 'lg'): static
+    {
+        $table = $this->table($columns, $rows, $zebra, $size);
+        $table['margin'] = $margin;
+
+        return $this->addBody($table);
+    }
+
+    /**
      * Append buttons to the footer (stacked vertically). Can be called repeatedly.
      *
      * Each entry is one of:
@@ -672,6 +738,39 @@ class FlexBuilder
         }
 
         $bubble[$section]['contents'][] = $component;
+    }
+
+    /**
+     * @param array<string, mixed> $column
+     * @return array<string, mixed>
+     */
+    protected function tableCell(array $column, string $text, ?string $size, ?string $color, ?string $weight, ?string $align = null): array
+    {
+        $component = $this->text($text, $size, $color, $weight, $align ?? ($column['align'] ?? 'start'));
+        $component['flex'] = (int)($column['flex'] ?? 1);
+
+        return $component;
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $cells
+     * @return array<string, mixed>
+     */
+    protected function tableRow(array $cells, bool $striped = false): array
+    {
+        $row = [
+            'type' => 'box',
+            'layout' => 'horizontal',
+            'spacing' => 'sm',
+            'paddingAll' => '4px',
+            'cornerRadius' => 'sm',
+            'contents' => $cells,
+        ];
+        if ($striped) {
+            $row['backgroundColor'] = $this->config['tableStripeColor'];
+        }
+
+        return $row;
     }
 
     /**
