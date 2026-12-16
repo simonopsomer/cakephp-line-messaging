@@ -14,7 +14,7 @@ use LineMessaging\Client\LineClientInterface;
 /**
  * LineMessaging plugin: load it in `Application::bootstrap()` with `$this->addPlugin('LineMessaging');`
  */
-class Plugin extends BasePlugin
+class LineMessagingPlugin extends BasePlugin
 {
     protected bool $middlewareEnabled = false;
 
